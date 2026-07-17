@@ -1,0 +1,26 @@
+{
+  "name": "codex-lake",
+  "version": "0.2.0",
+  "description": "Lake orchestration plus the Lake Review two-pass Opus requirements method.",
+  "author": {
+    "name": "botarhythm",
+    "url": "https://github.com/botarhythm"
+  },
+  "homepage": "https://github.com/botarhythm/codex-lake",
+  "repository": "https://github.com/botarhythm/codex-lake",
+  "license": "MIT",
+  "keywords": ["codex", "orchestration", "requirements", "review", "subagents"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Lake",
+    "shortDescription": "Lake orchestration with a separate two-pass review method.",
+    "longDescription": "Codex Lake provides two entrypoints: Lake for Terra-led requirements-to-implementation orchestration, and Lake Review for two independent Opus CLI requirements reviews with Terra revisions and approval gates.",
+    "developerName": "botarhythm",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Write"],
+    "defaultPrompt": [
+      "Use $lake to orchestrate this feature through verified implementation.",
+      "Use $lake-review to review these requirements through two Opus rounds."
+    ]
+  }
+}

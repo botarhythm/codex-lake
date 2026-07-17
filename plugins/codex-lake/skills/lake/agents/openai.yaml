@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lake"
+  short_description: "Terra-led orchestration with reviewed requirements"
+  default_prompt: "Use $lake to orchestrate this work from requirements through verified implementation."
