@@ -4,6 +4,8 @@ param(
     [string]$Mode,
     [Parameter(Mandatory = $true)]
     [string]$Model,
+    [ValidateSet('low', 'medium', 'high', 'xhigh', 'max')]
+    [string]$Effort = 'high',
     [Parameter(Mandatory = $true)]
     [string]$ProjectRoot,
     [Parameter(Mandatory = $true)]
@@ -11,7 +13,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$OutputFile,
     [ValidateRange(1, 200)]
-    [int]$MaxTurns = 40,
+    [int]$MaxTurns = 12,
     [ValidateRange(0.01, 10000)]
     [double]$MaxBudgetUsd,
     [switch]$DryRun
@@ -50,6 +52,7 @@ $outputDir = [System.IO.Path]::GetDirectoryName($resolvedOutput)
 $arguments = @(
     '--print', '--bare', '--no-session-persistence',
     '--output-format', 'json', '--model', $Model,
+    '--effort', $Effort,
     '--max-turns', $MaxTurns.ToString([System.Globalization.CultureInfo]::InvariantCulture)
 )
 
@@ -69,6 +72,7 @@ if ($DryRun) {
         working_directory = $resolvedRoot
         mode = $Mode
         model = $Model
+        effort = $Effort
         arguments = $arguments
         prompt_file = $resolvedPrompt
         output_file = $resolvedOutput

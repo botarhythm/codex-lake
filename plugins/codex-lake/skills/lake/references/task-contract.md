@@ -6,8 +6,14 @@ Create one file per task at `tasks/T-YYYYMMDD-nn_<slug>.md`. Pass its absolute p
 # T-YYYYMMDD-nn <task>
 
 - status: ready
-- issuer: gpt-5.6-terra
-- executor: claude-cli-sonnet-5 | claude-cli-opus-4.8
+- issuer: <actual operational coordinator>
+- adjudicator: gpt-6-astra
+- phase: A1 | A2
+- effort: medium | high | xhigh
+- routing-reason: <ambiguity / detectability / impact>
+- astra-return-condition: <two corrections / AC dispute / scope decision>
+- routing-evidence: tasks/runs/<task>-routing.json
+- executor: codex-gpt-6-astra | codex-<available-model> | authorized-cli-exception
 - project: <absolute repository root>
 - requirements: FR-..., NFR-...
 - created: YYYY-MM-DD
@@ -43,14 +49,7 @@ Create one file per task at `tasks/T-YYYYMMDD-nn_<slug>.md`. Pass its absolute p
 
 ## Routing
 
-Use Sonnet only when all of the following hold:
-
-1. The AC fully specifies the result.
-2. Failure is mechanically detectable.
-3. Allowed paths bound the blast radius.
-4. No architecture or product decision remains.
-
-Otherwise use Opus. Irreversible work does not automatically change the worker; it adds a Terra plan approval and post-action audit.
+Follow [capacity-policy.md](capacity-policy.md). A1 permits direct Astra implementation; A2 defaults to Sol/Terra for mechanically closed tasks. In either phase a smaller Codex model is suitable only when AC fully specifies the result, failure is detectable, impact is bounded, and no architecture/product decision remains. Claude and Gemini are exceptions governed by `model-contract.md`. Irreversible work needs existing user authority and an independent audit.
 
 ## Baseline discipline
 
@@ -58,7 +57,7 @@ Run repository-wide AC before dispatch. If it already fails, record the exact ba
 
 ## Two-failure rule
 
-`attempts` counts self-correction cycles, not command reruns. After two failed cycles, return raw evidence. Terra then chooses one of: repair AC, split task, escalate Sonnet to Opus, revise approved requirements through a recorded amendment, or request user authority.
+`attempts` counts self-correction cycles, not command reruns. After two failed cycles, return raw evidence. Astra then adjudicates and the operational coordinator records/applies one of: repair AC, split task, escalate a smaller Codex model to GPT-6 or raise supported reasoning effort, revise approved requirements through a recorded amendment, or request user authority.
 
 ## Hardware and environment-dependent work
 

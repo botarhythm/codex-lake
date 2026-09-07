@@ -1,79 +1,41 @@
 ---
 name: lake-review
-description: Review a requirements definition through two independent Opus 4.8 CLI rounds with Codex GPT-5.6 Terra verification, revision, finding dispositions, and an approval gate. Use when requests invoke lake-review, /lake-review, two-pass Opus review, requirements hardening, specification gap analysis, or when the lake orchestration reaches its mandatory requirements-review phase.
+description: Harden requirements through two independent GPT-6 Codex reviews with evidence-backed revisions and finding dispositions; use Claude selectively for a focused second opinion. Use for lake-review, /lake-review, requirements hardening, specification gap analysis, or Lake's requirements-review phase.
 ---
 
 # Lake Review
 
-Harden one canonical requirements document through exactly two independent Opus reviews. Treat `$lake-review` as the formal Codex entrypoint and `/lake-review` as an informal request for this skill.
+Review one canonical requirements document in two fresh GPT-6 contexts. `$lake-review` is the formal entrypoint; `/lake-review` in text is informal. Astra owns important specification decisions and verifies every finding. In A2, the light operational coordinator prepares packets and records/applies Astra adjudications; it does not independently weaken requirements or AC. This skill authorizes native Codex reviewer subagents where host policy permits them.
 
-## Keep ownership clear
+Read [model-contract.md](references/model-contract.md) for models, isolation, and capacity policy, and [review-contract.md](references/review-contract.md) for rubrics and finding format.
 
-- Keep `gpt-5.6-terra` as specification owner and final arbiter.
-- Invoke Opus 4.8 only through `claude` CLI using `scripts/invoke-lake-agent.ps1 -Mode review`.
-- Keep reviewers read-only. They report findings; they never rewrite canonical requirements or implement code.
-- Never resume or reuse the round-1 CLI session for round 2.
-- Do not approve requirements with unresolved P0/P1 findings.
+Read the shared [A1/A2 capacity policy](../lake/references/capacity-policy.md). Both phases retain two independent Astra review rounds. Astra quota exhaustion blocks new requirements approval, not already approved independent work on an available route.
 
-Read [model-contract.md](references/model-contract.md) before calling the CLI and [review-contract.md](references/review-contract.md) before preparing either prompt.
+## Prepare
 
-## Select the canonical input
+Use the user/Lake-selected canonical requirements, applicable `AGENTS.md`, and relevant primary sources. If no input is authoritative, resolve that ambiguity. Add stable requirement IDs in a recorded coordinator revision if absent. State confirmed decisions and scope exclusions.
 
-Use the requirements file explicitly supplied by the user or Lake. If several candidates exist and none is authoritative, ask which one is canonical. Read applicable `AGENTS.md` plus only the source evidence necessary to test requirement claims.
-
-Require stable requirement IDs. If absent, add IDs as a Terra-owned preparatory revision before round 1 and record the change.
+Each reviewer is read-only: no implementation, canonical edits, or product-scope decisions. Give exact evidence paths rather than a coordinator's interpretation. Create `tasks/runs/<slug>-rN.prompt.md` and a requirements snapshot for each round. The snapshot must contain the current specification but omit previous review reports, dispositions, and review-specific version history; record its canonical version and hash separately. The reviewer uses this snapshot and primary evidence, not the full coordinator conversation.
 
 ## Round 1: completeness and feasibility
 
-1. Create `tasks/runs/<slug>-opus-r1.prompt.md` containing only:
-   - the absolute requirements path;
-   - applicable `AGENTS.md` paths;
-   - necessary evidence paths;
-   - the round-1 rubric from `review-contract.md`;
-   - a prohibition on edits and implementation.
-2. Invoke a fresh CLI process:
-
-```powershell
-./scripts/invoke-lake-agent.ps1 `
-  -Mode review `
-  -Model <exact-opus-4.8-cli-id> `
-  -ProjectRoot <absolute-root> `
-  -PromptFile <absolute-r1-prompt> `
-  -OutputFile <absolute-r1-json>
-```
-
-3. Preserve the raw JSON under `tasks/runs/`.
-4. Save the reviewer result unchanged as `docs/reviews/<slug>-opus-r1.md`.
-5. Require severity, evidence, affected IDs, failure scenario, proposed resolution, and proposed test for every finding.
-
-## Terra revision 1
-
-Verify each finding against source and constraints. Append a disposition table marking `accepted`, `modified`, or `rejected` with reason/evidence. Revise the canonical requirements to version 1. Do not accept plausible but unsupported findings.
-
-P0/P1 rejection requires concrete evidence. A product decision that changes scope requires user authority.
+1. Dispatch a fresh `gpt-6-astra` reviewer with no inherited history, high reasoning, the round-1 rubric, snapshot, rule/evidence paths, and read-only instructions.
+2. Preserve the returned report unchanged as `docs/reviews/<slug>-r1.md`. Save agent/model identity and available raw output under `tasks/runs/`. For external CLI exceptions, retain actual raw JSON too.
+3. Verify each finding against source. Record `accepted`, `modified`, or `rejected` with evidence in `docs/reviews/<slug>-r1-dispositions.md` and revise canonical requirements to v1. Reject unsupported findings; require concrete counter-evidence to reject P0/P1.
 
 ## Round 2: independent adversarial review
 
-1. Create a new prompt and new non-persistent Opus CLI process.
-2. Provide requirements version 1, applicable rules, evidence paths, and the round-2 rubric only.
-3. Explicitly prohibit reading `docs/reviews/<slug>-opus-r1.md` or any round-1 raw output.
-4. Do not paste round-1 findings or dispositions into the prompt.
-5. Save raw JSON and the unchanged report separately as round 2 artifacts.
+1. Prepare a clean v1 snapshot and new prompt containing only current requirements, confirmed scope, evidence, and the round-2 rubric.
+2. Dispatch a different fresh GPT-6 agent with no inherited history. Prohibit reading round-1 reports, dispositions, raw output, prompts, and any history revealing them. Do not reuse the first agent or session.
+3. Save the unchanged result as `docs/reviews/<slug>-r2.md` with separate metadata/raw evidence.
+4. Verify and disposition all findings in `docs/reviews/<slug>-r2-dispositions.md`, then revise requirements to v2.
 
-Round 2 must test adversarial scenarios, requirement interactions, concurrency/retries, partial failure/recovery, compatibility, operational ownership, and whether superficially passing tests can miss user intent.
+Fresh contexts reduce anchoring but are not different model families. A targeted Claude Opus second opinion can address important correlated blind spots under the model contract. It is optional by default and does not replace either Codex round. Preserve its report and resolve its findings before approval if it is performed. Explicit user requests for Claude or two Opus rounds override the default; disclose quota or model blockers instead of silently substituting.
 
-## Terra revision 2 and gate
+## Quality gate
 
-Verify and disposition every round-2 finding. Revise the requirements to version 2. Set status to `requirements-approved` only when:
+Set `requirements-approved` only when both immutable reports and both disposition tables exist, P0/P1 findings are resolved, requirement AC remain executable and traceable, and residual P2/P3 risks are recorded. Accepted/modified findings must map to changed requirement IDs and a regression check. A user scope decision must be reflected in the requirements before the gate is satisfied.
 
-- both immutable review reports exist;
-- both Terra disposition tables are complete;
-- all P0/P1 findings are resolved or explicitly decided by the user;
-- requirement-level AC remain executable and traceable;
-- unresolved P2/P3 risks are recorded.
+Otherwise report `review-blocked` with exact unresolved evidence or decision. An approved quality gate permits already authorized design/implementation; it does not demand redundant user confirmation.
 
-Otherwise return `review-blocked` with the exact findings and required decision. Do not proceed to design or implementation.
-
-## Return the method result
-
-Report canonical requirement path/version/status, both review artifact paths, counts and dispositions by severity, unresolved risks, user decisions, and whether Lake may enter design.
+Report canonical path/version/status, report/disposition paths, actual models, finding counts, residual risks, and whether Lake can enter design.

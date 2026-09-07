@@ -1,60 +1,45 @@
-# Model and CLI contract
+# Model and capacity contract
 
-## Non-negotiable topology
+Read [A1/A2 capacity policy](capacity-policy.md) for phase state, thresholds, transition, packets, and offline helpers.
 
-| Role | Required model | Invocation | Access |
-|---|---|---|---|
-| Coordinator | `gpt-5.6-terra` | Current Codex root thread | Parent permissions |
-| Reviewer | Opus 4.8 | Fresh `claude -p` process | Read-only tools |
-| Judgment-heavy worker | Opus 4.8 | Fresh `claude -p` process | Edit and shell tools |
-| Mechanically closed worker | Sonnet 5 | Fresh `claude -p` process | Edit and shell tools |
+## User configuration
 
-Never configure Opus or Sonnet as a Codex `model_provider` for Lake. All external-provider calls must cross the Claude CLI boundary.
+Policy updated 2026-09-07 for Codex Pro and Claude Pro (previously Claude Max). These are user-supplied plan choices, not a guarantee of current quota. Do not hard-code plan message counts, reset intervals, unlimited access, or API credits.
 
-## CLI model IDs
+| Role | Default | Reasoning / use |
+|---|---|---|
+| A1 coordinator / architecture | `gpt-6-astra` | high for judgments; medium for routine implementation |
+| A2 operational coordinator | `gpt-5.6-sol` or explicitly selected available Terra | medium; invoke Astra for important judgments |
+| Difficult judgments in either phase | `gpt-6-astra` | high; xhigh for unresolved difficult reasoning |
+| Requirements reviewers and elevated auditors | Fresh `gpt-6-astra` agents | high; independent context for every round |
+| Routine implementation / bounded exploration | GPT-6 medium, or available `gpt-5.6-sol` / `gpt-5.6-terra` | medium; smaller model only when AC makes failure detectable |
+| Very small mechanically checkable task | Available `gpt-5.6-luna` | medium; optional, not a required extra handoff |
+| Cross-model second opinion | Claude CLI `opus` | high, focused review only by default |
+| Claude-specific implementation | Claude CLI `sonnet` or user-selected exact ID | only when explicitly requested or repository tooling requires it |
+| Optional overflow / suitable existing workflow | Configured Gemini through `agy` | only with known available capacity and bounded AC |
 
-Claude CLI accepts aliases such as `opus` and `sonnet`, or full provider model IDs. Aliases mean “latest” and do not by themselves prove an exact numbered model. Use the full IDs configured by the user when exact Opus 4.8 and Sonnet 5 pinning is required. Do not invent IDs.
+The GPT-6 identifier is `gpt-6-astra`; confirm availability from the host's model list. Skill text does not switch the running root model. In A1 the expected root is Astra; in A2 it is Sol or explicitly selected Terra. If the actual root differs from the requested phase, checkpoint and record `transition-pending` using the capacity policy; do not claim the model changed. Do not silently replace an explicitly requested model. Only use reasoning levels supported by the host; `max`/`ultra` are not routine defaults.
 
-Keep model IDs outside source control when they reveal private gateway naming. Pass them as `-Model` arguments or load them from local environment/configuration. Never store credentials in Lake artifacts.
+## Codex delegation
 
-## Preflight
+Use native subagents when available. For a fresh reviewer use `fork_turns="none"`, `model="gpt-6-astra"`, and `reasoning_effort="high"`, with a self-contained prompt giving exact paths, scope, rubric, and read-only constraints. Never inherit the coordinator conversation or reuse round 1 for round 2. Provide the current requirements body without prior review findings, dispositions, or review history; preserve the full canonical document separately. Avoid embedding previous findings in shared instructions visible to the new reviewer.
 
-Before phase 1:
+Assign independent implementation tasks only when useful local work can proceed alongside them. Wait for results before integration. Record actual model and agent ID plus unchanged report; do not invent CLI JSON for native agents. Keep reports and coordinator dispositions separate. Fresh-context independence is not cross-model diversity.
 
-1. Confirm the Codex root model is `gpt-5.6-terra`.
-2. Run `claude --version` without making a model call.
-3. Resolve the user-configured Opus 4.8 and Sonnet 5 CLI arguments.
-4. Confirm whether CLI use consumes metered API credit or subscription quota; obtain approval when billing is consequential.
-5. Confirm no implementation worker paths overlap.
+If native delegation is unavailable, a fresh Codex CLI process may be used only after checking its local help, model availability, subscription authentication, and read-only permissions for review. Never use resume/continue or permission bypass. If no isolated review path is available, report `review-blocked`; do not label coordinator self-review independent.
 
-Do not make a paid no-op call merely to inspect model identity. On the first real call, retain the JSON envelope and verify model/usage metadata when the CLI returns it. If the returned model conflicts with the required model, stop as `blocked(model-contract)`.
+## Claude Pro conservation
 
-## Controlled invocation
+Default external Claude calls: zero. Use at most one focused Opus second opinion per requirement set when a security, irreversible migration, architecture disagreement, or persistent reasoning uncertainty makes a different model useful. State the reason and send only the relevant requirements and primary evidence paths. Keep both standard Codex review rounds. Additional Claude calls require explicit user direction or a new documented need within known subscription capacity; never run blanket parallel Claude sweeps.
 
-Use `scripts/invoke-lake-agent.ps1` from the `lake` skill root:
+Before invoking Claude, check CLI version/help, selected model or alias, and whether authentication uses the intended subscription. `opus` / `sonnet` are floating aliases, not proof of a numbered model. Retain actual model metadata when returned. Do not use a paid no-op to inspect identity.
 
-```powershell
-./scripts/invoke-lake-agent.ps1 `
-  -Mode review `
-  -Model <exact-opus-4.8-cli-id> `
-  -ProjectRoot C:\path\to\repo `
-  -PromptFile C:\path\to\repo\tasks\runs\feature-opus-r1.prompt.md `
-  -OutputFile C:\path\to\repo\tasks\runs\feature-opus-r1.json
-```
+Use the calling skill's `scripts/invoke-lake-agent.ps1` with `-Mode review -Model opus -Effort high -MaxTurns 12`, absolute project/prompt/output paths, and optionally `-DryRun` first. Review tools are Read/Glob/Grep only. The wrapper uses a fresh non-persistent session; it must not resume sessions or bypass permissions. MaxTurns is a work bound, not a subscription quota guarantee. MaxBudgetUsd is not a reliable subscription-capacity meter.
 
-For implementation, use `-Mode implement` with the exact Opus or Sonnet model ID and a prompt that points to one absolute task file. The wrapper uses print mode, JSON output, a new non-persistent session, and mode-specific tools. It never uses `--resume`, `--continue`, or permission bypass.
+For an authorized Claude implementation exception, use `-Mode implement` with one task contract and bounded turns. External Claude calls cross the Claude CLI boundary, not a custom Codex provider. Gemini calls use the Lake `scripts/invoke-lake-antigravity.ps1` wrapper, a configured model ID, and its project isolation; check `agy --version` >= 1.1.13 and `/quota` only when relevant.
 
-Use `-DryRun` to inspect the command without calling the external model.
+## Limits and billing
 
-## Isolation and handoff
+Use available Codex usage tools when planning unusually large parallel work or when a limit is reported; do not query quota on every task. If Claude quota is exhausted, stop Claude retries and continue eligible work in Codex. If Codex is constrained, reduce parallelism, checkpoint, or use an already authorized available route; do not dump bulk work into Claude Pro. An optional Claude review may be omitted with its risk documented; an explicitly required Claude review remains blocked until available or changed by the user.
 
-- Create a new prompt file and CLI process per review round and task.
-- In review mode, allow only `Read`, `Glob`, and `Grep`.
-- In implementation mode, permit normal edit and shell tools but preserve the parent's approval boundary; do not bypass permissions.
-- Put canonical instructions in the prompt/task file, not shell arguments.
-- Keep raw CLI JSON under `tasks/runs/`; save the distilled canonical review under `docs/reviews/`.
-- For round 2, omit round-1 paths and explicitly forbid reading round-1 reports.
-
-## Invocation compatibility
-
-Official Codex skill invocation is `$lake` or selection through `/skills`. Current Codex custom prompts appear under `/prompts:<name>` and do not create a direct `/lake` command. Treat a literal `/lake` typed by the user as an informal Lake request when the skill is available.
+Never automatically enable extra usage, purchase credits, consume reset credits, change authentication, or fall back to metered API billing. Obtain authorization for a new billing boundary, not repeatedly for ordinary work already covered. Never log secrets in review artifacts.

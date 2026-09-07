@@ -1,4 +1,4 @@
-# Opus requirements review contract
+# Requirements review contract
 
 ## Shared rules
 
@@ -45,12 +45,14 @@ Review requirements v1 as if no prior review exists. Do not read or cite round 1
 - whether tests distinguish a superficially passing implementation from the intended one;
 - requirements that hide unresolved architecture decisions.
 
-## Terra disposition format
+## Astra adjudication and coordinator disposition format
 
 Append outside the immutable reviewer report:
 
 ```markdown
-## Terra dispositions
+## Astra adjudication and coordinator dispositions
+- adjudicator: <actual Astra agent/model>
+- recorder: <actual operational coordinator agent/model>
 | Finding | Decision | Requirement change | Reason/evidence |
 |---|---|---|---|
 | F-1-01 | accepted / modified / rejected | v0 → v1, FR-003 | ... |

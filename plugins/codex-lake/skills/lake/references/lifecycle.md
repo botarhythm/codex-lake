@@ -1,21 +1,23 @@
 # Lake lifecycle
 
+A1 uses an Astra operational coordinator; A2 uses Sol/Terra. Important requirement/AC/design decisions and mandatory audits remain Astra judgments in both phases. Read [capacity-policy.md](capacity-policy.md) for the `lake_capacity` state block at the top of `KNOWLEDGE.md`.
+
 ## State machine
 
 | State | Owner | Required output | Exit condition |
 |---|---|---|---|
-| `brief` | Terra | Confirmed objective, constraints, non-goals | Enough clarity to draft stable requirement IDs |
-| `requirements-draft` | Terra | Requirements v0 | Review packet is self-contained |
-| `lake-review:r1` | Opus reviewer 1 | Evidence-backed report | Report captured unchanged |
-| `lake-review:revision-1` | Terra | Requirements v1 + dispositions | Every r1 finding decided |
-| `lake-review:r2` | New Opus reviewer 2 | Independent report | Report captured unchanged |
-| `requirements-approved` | Terra/user | Requirements v2 + dispositions | No unresolved P0/P1 |
-| `design` | Terra | ADRs and compact architecture | Decisions map to requirement IDs |
-| `tasks` | Terra | One file per executable task | Every approved requirement is covered |
-| `implementation` | Opus/Sonnet | Scoped code/docs changes | Task AC evaluated |
-| `verification` | Worker/Terra | Raw AC and integration evidence | Required checks pass |
-| `audit` | Terra | Intent-gap assessment | No unhandled requirement gap |
-| `done` | Terra | Current state and handoff | DoD satisfied |
+| `brief` | Operational coordinator | Confirmed objective, constraints, non-goals; one-page brief when exploratory | Enough clarity to draft stable requirement IDs |
+| `requirements-draft` | Operational coordinator | Requirements v0 | Review packet is self-contained |
+| `lake-review:r1` | Fresh GPT-6 reviewer 1 | Evidence-backed report | Report captured unchanged |
+| `lake-review:revision-1` | Operational coordinator | Requirements v1 + dispositions | Every r1 finding decided |
+| `lake-review:r2` | Fresh GPT-6 reviewer 2 | Independent report | Report captured unchanged |
+| `requirements-approved` | Operational coordinator/user | Requirements v2 + dispositions | No unresolved P0/P1 |
+| `design` | Operational coordinator | ADRs and compact architecture | Decisions map to requirement IDs |
+| `tasks` | Operational coordinator | One file per executable task | Every approved requirement is covered |
+| `implementation` | Codex worker | Scoped code/docs changes | Task AC evaluated |
+| `verification` | Worker/Operational coordinator | Raw AC and integration evidence | Required checks pass |
+| `audit` | Operational coordinator | Intent-gap assessment | No unhandled requirement gap |
+| `done` | Operational coordinator | Current state and handoff | DoD satisfied |
 
 Never move backward by overwriting history. Add a requirement version entry, ADR amendment, review disposition, or returned-task report.
 
@@ -24,11 +26,13 @@ Never move backward by overwriting history. Add a requirement version entry, ADR
 - `AGENTS.md`: durable repository rules; closest file wins.
 - `KNOWLEDGE.md`: the only current-state board; rewrite current truth rather than append a diary.
 - `docs/requirements/<slug>.md`: canonical approved specification with stable IDs and version history.
-- `docs/reviews/<slug>-opus-r1.md`: immutable round-1 report plus Terra dispositions.
-- `docs/reviews/<slug>-opus-r2.md`: immutable round-2 report plus Terra dispositions.
+- `docs/briefs/<slug>.md`: concise intent boundary for an exploratory request; preserve decisions and uncertainty without prescribing a solution.
+- `docs/reviews/<slug>-r1.md`: immutable round-1 report; dispositions in `<slug>-r1-dispositions.md`.
+- `docs/reviews/<slug>-r2.md`: immutable round-2 report; dispositions in `<slug>-r2-dispositions.md`.
 - `docs/adr/NNNN-<slug>.md`: why a material decision was made; amend rather than erase.
 - `tasks/T-*.md`: executable contract and worker report.
 - `tasks/archive/`: completed task contracts after integration.
+- `docs/<domain>/cases.jsonl` and `docs/<domain>/LEARNINGS.md`: Lake Loop evidence and distilled learning for recurring quality exploration.
 
 ## Requirement template
 
@@ -37,7 +41,8 @@ Never move backward by overwriting history. Add a requirement version entry, ADR
 
 - status: requirements-draft
 - version: 0
-- owner: gpt-5.6-terra
+- owner: <actual operational coordinator>
+- adjudicator: gpt-6-astra
 - created: YYYY-MM-DD
 
 ## Problem and users
@@ -70,7 +75,7 @@ Never move backward by overwriting history. Add a requirement version entry, ADR
 
 ## Context isolation for review 2
 
-Create a new non-persistent Opus CLI process. Provide requirements v1 and source evidence only. Explicitly prohibit reading `docs/reviews/*-opus-r1.md`. Do not paste round-1 findings into the round-2 prompt. The second report should discover remaining gaps independently, not verify compliance with the first report.
+Use a fresh GPT-6 agent with no inherited conversation. Supply a clean current-specification snapshot and source evidence only, as defined by Lake Review. Prohibit reading round-1 artifacts, dispositions, and history. The second report discovers remaining gaps independently.
 
 ## Parallel work
 

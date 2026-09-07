@@ -23,3 +23,11 @@ Codex-specific changes:
 - expose `$lake` for orchestration and `$lake-review` for the two-pass review method; `/lake` and `/lake-review` remain informal aliases rather than custom Codex slash commands.
 
 Upstream did not define the two-pass Opus requirements-review gate; that is a Codex Lake addition.
+
+## 2026-09-07 capacity revision
+
+The original Terra/mandatory-Opus topology above is historical. Active policy now uses GPT-6 Astra as coordinator and primary implementation model, with two fresh Codex requirement reviewers. Codex Pro is the primary capacity pool; Claude Pro is reserved for selective cross-model review. Gemini remains optional. The model contracts and skill entrypoints define current behavior.
+
+## A1/A2 implementation
+
+Ocean F1/F2 (local ocean skill, templates 01/03, ADR 0006) now maps to A1 Astra-led and A2 light-coordinator operation. Preserve three-axis routing, AC design/returned diagnosis/audits, user-declared phases, and raw primary evidence. Do not import Claude cache multipliers, cost estimates, fixed context thresholds, or transcript parsers. Capacity advice does not change the actual root. See capacity-policy.md for current behavior.

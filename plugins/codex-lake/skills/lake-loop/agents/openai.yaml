@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lake Loop"
+  short_description: "Build evidence-led continuous verification loops."
+  default_prompt: "Use $lake-loop to make this recurring quality risk measurable and cumulative."

@@ -5,3 +5,7 @@ Thumbs.db
 *.bak
 .idea/
 .vscode/
+
+__pycache__/
+*.pyc
+.codex-marketplace-install.json

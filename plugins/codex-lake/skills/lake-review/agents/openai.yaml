@@ -1,4 +1,4 @@
 interface:
   display_name: "Lake Review"
-  short_description: "Two independent Opus requirements review rounds"
-  default_prompt: "Use $lake-review to review and revise these requirements through two independent Opus rounds."
+  short_description: "Two independent GPT-6 requirements reviews"
+  default_prompt: "Use $lake-review to review and revise these requirements through two independent GPT-6 rounds."

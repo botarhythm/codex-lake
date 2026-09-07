@@ -1,7 +1,7 @@
 {
   "name": "codex-lake",
-  "version": "0.2.0",
-  "description": "Lake orchestration plus the Lake Review two-pass Opus requirements method.",
+  "version": "0.4.0+codex.20260907002703",
+  "description": "Lake orchestration, independent requirements review, and evidence-led continuous verification loops.",
   "author": {
     "name": "botarhythm",
     "url": "https://github.com/botarhythm"
@@ -9,18 +9,29 @@
   "homepage": "https://github.com/botarhythm/codex-lake",
   "repository": "https://github.com/botarhythm/codex-lake",
   "license": "MIT",
-  "keywords": ["codex", "orchestration", "requirements", "review", "subagents"],
+  "keywords": [
+    "codex",
+    "orchestration",
+    "requirements",
+    "review",
+    "continuous-verification",
+    "subagents"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Codex Lake",
-    "shortDescription": "Lake orchestration with a separate two-pass review method.",
-    "longDescription": "Codex Lake provides two entrypoints: Lake for Terra-led requirements-to-implementation orchestration, and Lake Review for two independent Opus CLI requirements reviews with Terra revisions and approval gates.",
+    "shortDescription": "Requirements, adversarial review, and continuous verification for Codex.",
+    "longDescription": "A1 Astra-led or A2 capacity-conscious Codex delivery, two independent Astra requirements reviews, selective Claude second opinions, and evidence-led continuous verification.",
     "developerName": "botarhythm",
     "category": "Developer Tools",
-    "capabilities": ["Interactive", "Write"],
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
     "defaultPrompt": [
       "Use $lake to orchestrate this feature through verified implementation.",
-      "Use $lake-review to review these requirements through two Opus rounds."
+      "Use $lake-review to review these requirements through two independent GPT-6 rounds.",
+      "Use $lake-loop to design a continuous verification loop for this quality risk."
     ]
   }
 }
